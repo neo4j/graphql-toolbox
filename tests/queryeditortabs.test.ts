@@ -131,7 +131,8 @@ test.describe("query editor tabs", () => {
 
         const currentQuery = await editorPage.getQuery();
         expect(currentQuery.trim()).toBe("query NewTab");
-        // The explorer shows nothing of the previous tab's query either.
+        // The explorer shows the empty default query, not the previous tab's.
+        await expect(page.locator(".graphiql-operation-title-bar input")).toHaveValue("MyQuery");
         await expect(page.locator(".graphiql-explorer-root input[type='text']")).toHaveCount(0);
     });
 
@@ -151,6 +152,7 @@ test.describe("query editor tabs", () => {
         // The query parses once "1" is typed (closeBrackets supplies the closing brackets), which
         // shows an input for the argument in the explorer.
         await page.keyboard.type("query Typed { movies(limit: 1) { id } }");
+        await expect(page.locator(".graphiql-explorer-root input[type='text']")).toHaveValue("1");
 
         const currentQuery = await editorPage.getQuery();
         expect(currentQuery.trim()).toBe("query Typed { movies(limit: 1) { id } }");
@@ -176,6 +178,7 @@ test.describe("query editor tabs", () => {
 
         await expect(page.getByRole("tab", { name: "WithLimit" })).not.toBeVisible();
         expect((await editorPage.getQuery()).trim()).toBe("query NewTab");
+        await expect(page.locator(".graphiql-operation-title-bar input")).toHaveValue("MyQuery");
         await expect(page.locator(".graphiql-explorer-root input[type='text']")).toHaveCount(0);
     });
 
